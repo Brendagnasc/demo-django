@@ -1,4 +1,4 @@
-# demo-django: Parte 5
+# demo-django: Parte 6
 
 **Disciplina:** BCC481 - Programação Web
 
@@ -10,25 +10,25 @@ Site em Django 5.1, estilizado com Tailwind CSS (CDN), banco SQLite e executado 
 
 ## Página inicial
 
-![Página inicial](docs/inicial-parte5.png)
+![Página inicial](docs/inicial-parte6.png)
 
-## Formulário de nova mensagem
+## Editar mensagem
 
-![Formulário de nova mensagem](docs/formulario-parte5.png)
+![Editar mensagem](docs/editar-parte6.png)
 
-## Validação do formulário
+## Confirmação de remoção
 
-![Validação do formulário](docs/formulario-erro.png)
+![Confirmação de remoção](docs/remover-parte6.png)
 
 ## O que mudou nesta parte
 
-- Formulário `MensagemForm` (`ModelForm`) em `home/forms.py`, com campo extra de tags em texto livre separado por vírgula
-- View `nova_mensagem`: mostra o formulário no GET e valida e salva no POST
-- Tags digitadas convertidas com `slugify` e criadas ou reaproveitadas com `get_or_create`
-- Proteção com `{% csrf_token %}` e padrão Post/Redirect/Get após salvar
-- Aviso de sucesso com o framework de *messages* do Django
-- Nova rota `/nova/` e botão **+ Nova mensagem** na página inicial
-- Com isso, o **C** (Create) do CRUD passa a funcionar pela página pública
+- Lógica das tags extraída para a função `_aplicar_tags`, reaproveitada na criação e na edição (DRY)
+- View `editar_mensagem`: reaproveita o `MensagemForm` com `instance` para abrir o formulário preenchido e salvar com `UPDATE`
+- View `remover_mensagem`: mostra uma página de confirmação no GET e só apaga no POST, protegido por `{% csrf_token %}`
+- Rotas com parâmetro `<int:id>`: `/mensagens/<id>/editar/` e `/mensagens/<id>/remover/`
+- `get_object_or_404` para responder 404 quando a mensagem não existe
+- Links **editar** e **remover** em cada mensagem da página inicial
+- Com isso, o ciclo CRUD (Create, Read, Update e Delete) fica completo pela página pública
 
 ## Tecnologias
 
@@ -43,7 +43,7 @@ Site em Django 5.1, estilizado com Tailwind CSS (CDN), banco SQLite e executado 
 docker compose up --build
 ~~~
 
-Acesse http://localhost:8000, o formulário em http://localhost:8000/nova/, a página sobre em http://localhost:8000/sobre/ e o painel administrativo em http://localhost:8000/admin/.
+Acesse http://localhost:8000, o formulário em http://localhost:8000/nova/ (editar e remover ficam nos links de cada mensagem), a página sobre em http://localhost:8000/sobre/ e o painel administrativo em http://localhost:8000/admin/.
 
 Para criar o usuário admin, com o servidor rodando, em outro terminal:
 
@@ -54,10 +54,12 @@ docker compose exec web python manage.py createsuperuser
 ## Estrutura
 
 - `core/`: configurações e rotas principais do projeto
-- `home/`: app com os models `Categoria`, `Tag` e `Mensagem`, o formulário `MensagemForm`, as views `index`, `sobre` e `nova_mensagem` e as rotas
+- `home/`: app com os models `Categoria`, `Tag` e `Mensagem`, o formulário `MensagemForm`, as views `index`, `sobre`, `nova_mensagem`, `editar_mensagem` e `remover_mensagem` e as rotas
 - `templates/home/index.html`: página inicial com Tailwind
 - `templates/home/sobre.html`: página sobre
 - `templates/home/nova.html`: formulário de nova mensagem
+- `templates/home/editar.html`: formulário de edição
+- `templates/home/remover.html`: confirmação de remoção
 - `docs/`: imagens do README
 
 ## Partes do trabalho
@@ -69,3 +71,4 @@ Cada parte está em uma branch separada:
 - `bcc481-django-parte3`: model `Categoria` e relacionamento um-para-muitos com `Mensagem`
 - `bcc481-django-parte4`: model `Tag`, relacionamento muitos-para-muitos com `Mensagem` e inserção de dados pelo shell
 - `bcc481-django-parte5`: formulário HTML com `ModelForm`, criação de mensagens com tags pela página e CSRF
+- `bcc481-django-parte6`: edição e remoção de mensagens com rotas `<int:id>`, completando o CRUD
